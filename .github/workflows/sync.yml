@@ -3,7 +3,7 @@ name: sync
 # Claude Code: an install with auto-update on takes it by itself.
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
