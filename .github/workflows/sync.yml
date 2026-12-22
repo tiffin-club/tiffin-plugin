@@ -1,0 +1,38 @@
+name: sync
+# Copies the plugin tiffin has released (.github/sync.mjs) and commits it when it changed. Each commit is a new version to
+# Claude Code: an install with auto-update on takes it by itself.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: copy
+        run: |
+          echo "version=$(node .github/sync.mjs)" >> "$GITHUB_OUTPUT"
+          git add -A
+          git diff --cached --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+      # What Claude Code itself would refuse to install is never committed.
+      - if: steps.copy.outputs.changed == 'true'
+        run: |
+          npx -y @anthropic-ai/claude-code plugin validate .
+          for p in plugins/*/; do npx -y @anthropic-ai/claude-code plugin validate "$p"; done
+      - if: steps.copy.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.copy.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "tiffin plugin $VERSION"
+          git push

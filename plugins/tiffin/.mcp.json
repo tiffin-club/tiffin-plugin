@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "tiffin": {
+      "type": "http",
+      "url": "https://staging.tiffin.club/mcp",
+      "headers": {
+        "X-Tiffin-Plugin": "0.13.0"
+      }
+    }
+  }
+}
