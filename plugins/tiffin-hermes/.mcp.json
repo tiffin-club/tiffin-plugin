@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://hermes.tiffin.club/mcp",
       "headers": {
-        "X-Tiffin-Plugin": "0.13.2"
+        "X-Tiffin-Plugin": "0.14.1"
       }
     }
   }
